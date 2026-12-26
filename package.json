@@ -32,7 +32,7 @@
     "docs/channels-kf-guide.md",
     "docs/kf-产品表模板.csv",
     "skills/",
-    "docs/capabilities-0.19.0.md",
+    "docs/capabilities-0.20.1.md",
     "CHANGELOG.md"
   ],
   "keywords": [
@@ -60,7 +60,7 @@
     "test": "node --test \"test/*.test.js\""
   },
   "type": "module",
-  "version": "0.19.0",
+  "version": "0.20.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zhuangxin87-create/xyx-bot.git"

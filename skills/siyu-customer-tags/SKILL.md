@@ -7,7 +7,7 @@ description: 幸运鑫客户分层——客户加了一堆不知道先联系谁�
 
 > 工作台按钮「客户标签分层」（私域运营）· by AI幸运鑫
 
-分类：私域 · 来源：custom-skills/siyu-customer-tags/SKILL.md（幸运鑫客户分层 v1.0.0，标签四层 + RFM 八类分层）
+分类：私域 · 来源：GitHub xingyunxin/skills/siyu-customer-tags（幸运鑫客户分层 v1.1.0，完整资产随包 skills/siyu-customer-tags/）
 
 ## 解决什么实际问题
 

@@ -7,7 +7,7 @@ description: 幸运鑫直播策划脚本——直播能不能卖开播前决定�
 
 > 工作台按钮「策划整场直播」（直播运营）· by AI幸运鑫
 
-分类：直播 · 来源：custom-skills/live-planner-script/SKILL.md（幸运鑫直播策划脚本 v1.0.0，起号→人设→货盘→脚本→团队→设备→售后七步）
+分类：直播 · 来源：GitHub xingyunxin/skills/live-planner-script（幸运鑫直播策划脚本 v1.1.0，完整资产随包 skills/live-planner-script/）
 
 ## 解决什么实际问题
 

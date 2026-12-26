@@ -295,6 +295,17 @@ export function createApiHandler(surface) {
           return ok(surface.userSide.setDialogProgress(body.dialogId, body))
         case 'GET /capabilities':
           return ok(surface.userSide.capabilities())
+        // 审美档案（0.20.1）
+        case 'GET /taste':
+          return ok(surface.userSide.tasteSnapshot())
+        case 'POST /taste/save':
+          return ok(surface.userSide.tasteSave(body))
+        case 'POST /taste/delete':
+          return ok(surface.userSide.tasteDelete(body.id))
+        case 'POST /taste/active':
+          return ok(surface.userSide.tasteSetActive(body.id ?? null))
+        case 'POST /taste/template':
+          return ok(surface.userSide.tasteEnableTemplate(body.templateId))
         case 'POST /web/fetch':
           return ok(await surface.userSide.webFetch(body.url))
         case 'POST /web/search':

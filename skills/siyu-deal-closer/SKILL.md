@@ -7,7 +7,7 @@ description: 幸运鑫成交话术教练——客户加了微信不回、说太�
 
 > 工作台按钮「成交卡点诊断」（私域运营）· by AI幸运鑫
 
-分类：私域 · 来源：custom-skills/siyu-deal-closer/SKILL.md（幸运鑫成交话术教练 v1.0.0，成交七环节 + 卡点诊断 + 抽检评分）
+分类：私域 · 来源：GitHub xingyunxin/skills/siyu-deal-closer（幸运鑫成交话术教练 v1.1.0，完整资产随包 skills/siyu-deal-closer/）
 
 ## 解决什么实际问题
 

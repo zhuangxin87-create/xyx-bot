@@ -297,7 +297,7 @@ test('channel API：新路由全通，下载返回二进制', async () => {
   const { runtime } = makeRuntime()
   const api = createApiHandler({ userSide: runtime.userSide, state: runtime.panelState })
   const state = await api({ method: 'GET', path: '/state' })
-  assert.equal(state.body.result.appVersion, '0.19.0')
+  assert.equal(state.body.result.appVersion, '0.20.1')
   assert.ok(state.body.result.dashboard)
   assert.ok(state.body.result.kfChecklist)
   const file = await api({ method: 'POST', path: '/exec/file', body: { name: 'api产出.md', content: '# hi' } })

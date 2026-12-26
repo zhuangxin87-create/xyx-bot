@@ -7,7 +7,7 @@ description: 幸运鑫竞品直播间拆解——同行直播间卖得好却看�
 
 > 工作台按钮「拆竞品直播间」（直播运营）· by AI幸运鑫
 
-分类：直播 · 来源：custom-skills/live-competitor-teardown/SKILL.md（幸运鑫竞品直播间拆解 v1.0.0，含 12 品类打法与模式库）
+分类：直播 · 来源：GitHub xingyunxin/skills/live-competitor-teardown（幸运鑫竞品直播间拆解 v1.1.0，完整资产随包 skills/live-competitor-teardown/）
 
 ## 解决什么实际问题
 

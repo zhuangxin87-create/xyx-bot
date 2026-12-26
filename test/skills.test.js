@@ -5,7 +5,7 @@ import { STUDIO_SKILLS, SKILL_IRON_RULES, skillCatalog, skillMarkdown, skillProm
 import { createStudioService, STUDIO_TASKS } from '../src/host/studio.js'
 
 test('skills 0.8: every button maps to a complete named Skill', () => {
-  assert.equal(STUDIO_SKILLS.length, 71) // 0.9.0: 原25 + 扩展17
+  assert.equal(STUDIO_SKILLS.length, 78) // 0.9.0: 原25 + 扩展17
   const ids = new Set()
   for (const sk of STUDIO_SKILLS) {
     assert.ok(!ids.has(sk.id), `dup ${sk.id}`); ids.add(sk.id)
@@ -18,7 +18,7 @@ test('skills 0.8: every button maps to a complete named Skill', () => {
     assert.ok(sk.presetId, sk.id)
   }
   // 40 个派活 Skill 进任务表（原23+扩展17），2 个动作 Skill（派活/回流）单独标注
-  assert.equal(Object.keys(STUDIO_TASKS).length, 69)
+  assert.equal(Object.keys(STUDIO_TASKS).length, 76)
   assert.deepEqual(STUDIO_SKILLS.filter((s) => s.action !== 'task').map((s) => s.id),
     ['card-dispatch', 'review-to-idea'])
 })
@@ -41,14 +41,14 @@ test('skills 0.8: snapshot exposes catalog; new kinds dispatch with skill name',
   const state = { bots: {}, rooms: {} }
   const studio = createStudioService({ state, store: { save() {} } })
   const snap = studio.snapshot()
-  assert.equal(snap.skills.length, 71)
+  assert.equal(snap.skills.length, 78)
   assert.ok(snap.skills.every((s) => s.ironRules.length >= 6 && !('task' in s)))
   for (const kind of ['daily-report', 'followup-scripts', 'heating-decision', 'funnel-diagnose', 'account-diagnose', 'material-organize']) {
     const t = studio.taskPrompt(kind, {})
     assert.match(t.title, /^幸运鑫/)
     assert.equal(t.skillName, t.title)
   }
-  assert.equal(skillCatalog().length, 71)
+  assert.equal(skillCatalog().length, 78)
 })
 
 test('skills 0.8: exported SKILL.md files match registry (no drift)', () => {

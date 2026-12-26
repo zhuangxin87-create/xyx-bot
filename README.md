@@ -4,7 +4,7 @@
 
 by AI幸运鑫（专注AI工具实测和品牌AI商业应用）
 
-> 独立社区项目，与 DeepSeek 官方无关。当前版本 0.19.0。
+> 独立社区项目，与 DeepSeek 官方无关。当前版本 0.20.1。
 
 ## 这是什么
 
@@ -16,7 +16,8 @@ by AI幸运鑫（专注AI工具实测和品牌AI商业应用）
 - **陌生人也能上手**：新对话框给 3 张现成活卡，点选填进输入框改完再发；每个输入框都有完整例句；Ctrl+K 搜对话框/记忆/知识库/文件，Ctrl+N 开新事情。
 - **失败说人话**：模型没配、Key 不对、余额不足、限流、连不上服务，分别告诉你卡在哪、下一步怎么办；错误刷新不消失，可一键复制。
 - **三层记忆**：Bot 私记、群共享、团队共享，带来源标注；本地全文搜索，记忆可归档导出/导入。
-- **71 套岗位 Skill** 随包附带，覆盖私域、直播、品牌、门店等场景。
+- **78 套岗位 Skill** 随包附带，覆盖私域、直播、品牌、门店等场景；GitHub 仓 xingyunxin 已公开的 Skill（品牌矩阵GEO、动效工作台、口播粗剪、会计、律师、文档审稿、年终汇报PPT 等）全部装入并挂到对应岗位，完整资产在 skills/ 各目录。
+- **审美档案**：品牌颜色/字体/喜欢什么/不要什么存一次（预置深棕亮金、紫色深灰黑两套示例可改），派活给小设/小媒/小策/小文/小投/小播自动带上生效的那套，对话框明说带了哪套；其他岗位不带，省 token。
 - 群聊调度、`@` 交接、知识库、自媒体工作台、数据看板、备份导出（剔密钥）、飞书/企业微信渠道（可选，需自备凭证）。
 
 ## 截图
@@ -35,10 +36,10 @@ dsh plugin --profile web add github:zhuangxin87-create/xyx-bot
 dsh web
 ```
 
-方式二（本地 tarball）：从 Releases 下载 `xingyunxin-bot-team-0.19.0.tgz` 后：
+方式二（本地 tarball）：从 Releases 下载 `xingyunxin-bot-team-0.20.1.tgz` 后：
 
 ```sh
-dsh plugin --profile web add "D:\Backup\Downloads\xingyunxin-bot-team-0.19.0.tgz"
+dsh plugin --profile web add "D:\Backup\Downloads\xingyunxin-bot-team-0.20.1.tgz"
 dsh web
 ```
 
@@ -53,7 +54,7 @@ dsh web
 - 直接生图/生视频/语音转写需你配对应 API Key 后另接；当前交付提示词卡，不假装出图。
 - 稳定网页搜索需自备搜索端点；无 Key 搜索是 best-effort，可能被限流。
 - 模型费用由你所选供应商按 token 收取，XYX 不代收不转卖；提醒和本地剪辑不烧 token。
-- 完整能力对照见 `docs/capabilities-0.19.0.md`。
+- 完整能力对照见 `docs/capabilities-0.20.1.md`。
 
 ## 开发与验证
 

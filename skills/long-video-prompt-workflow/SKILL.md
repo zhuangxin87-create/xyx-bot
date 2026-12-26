@@ -7,7 +7,7 @@ description: 幸运鑫长视频提示词工作流——AI 视频单段只有 5�
 
 > 工作台按钮「长视频提示词全流程」（视频制作）· by AI幸运鑫
 
-分类：视频 · 来源：custom-skills/local-video-prompt/SKILL.md（幸运鑫长视频提示词·六段式分段接续，含提示词模板库/玩法库/模型速查/大全 359 条）
+分类：视频 · 来源：GitHub xingyunxin/skills/local-video-prompt（幸运鑫长视频提示词 v1.1 六段式，完整资产随包 skills/long-video-prompt-workflow/；与 GitHub local-video-prompt 为同一套，XYX 内沿用此 id 不重复装）
 
 ## 解决什么实际问题
 

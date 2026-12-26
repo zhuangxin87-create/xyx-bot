@@ -7,7 +7,7 @@ description: 幸运鑫朋友圈与社群策划——朋友圈凭感觉发、社�
 
 > 工作台按钮「排朋友圈/社群活动」（私域运营）· by AI幸运鑫
 
-分类：私域 · 来源：custom-skills/siyu-moments-community/SKILL.md（幸运鑫朋友圈与社群策划 v1.0.0，15 行业打法 + 100 例文案库 + 活动库）
+分类：私域 · 来源：GitHub xingyunxin/skills/siyu-moments-community（幸运鑫朋友圈与社群策划 v1.1.0，完整资产随包 skills/siyu-moments-community/）
 
 ## 解决什么实际问题
 

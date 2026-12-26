@@ -7,7 +7,7 @@ description: 幸运鑫直播话术合规审核——开播前不知道哪句话�
 
 > 工作台按钮「审话术合规」（直播运营）· by AI幸运鑫
 
-分类：直播 · 来源：custom-skills/live-compliance-check/SKILL.md（幸运鑫直播话术合规审核 v1.0.0，含违禁词库/品类红线/开播自查）
+分类：直播 · 来源：GitHub xingyunxin/skills/live-compliance-check（幸运鑫直播话术合规审核，完整资产随包 skills/live-compliance-check/）
 
 ## 解决什么实际问题
 

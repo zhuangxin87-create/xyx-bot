@@ -7,7 +7,7 @@ description: 幸运鑫直播周报复盘——这周直播为什么掉了、千�
 
 > 工作台按钮「直播周报复盘」（直播运营）· by AI幸运鑫
 
-分类：直播 · 来源：custom-skills/live-weekly-review/SKILL.md（幸运鑫直播周报复盘 v1.0.0，含指标口径/漏斗诊断/保本 ROI）
+分类：直播 · 来源：GitHub xingyunxin/skills/live-weekly-review（幸运鑫直播周报复盘 v1.1.0，完整资产随包 skills/live-weekly-review/）
 
 ## 解决什么实际问题
 

@@ -12,8 +12,8 @@ const VALID_PRESETS = new Set([
 ])
 
 test('skills 0.9: extra registry integrates 17 asset skills, ids unique', () => {
-  assert.equal(EXTRA_SKILLS.length, 17)
-  assert.equal(STUDIO_SKILLS.length, 71)
+  assert.equal(EXTRA_SKILLS.length, 24)
+  assert.equal(STUDIO_SKILLS.length, 78)
   const ids = STUDIO_SKILLS.map((s) => s.id)
   assert.equal(new Set(ids).size, ids.length, 'id 不冲突')
   for (const id of [
@@ -25,7 +25,7 @@ test('skills 0.9: extra registry integrates 17 asset skills, ids unique', () => 
     'ffmpeg-local-edit', 'free-gen-resources',
   ]) assert.ok(ids.includes(id), id)
   // 17 套扩展全部可派活进任务表（原 23 + 17）
-  assert.equal(Object.keys(STUDIO_TASKS).length, 69)
+  assert.equal(Object.keys(STUDIO_TASKS).length, 76)
 })
 
 test('skills 0.9: every extra skill is complete with category and source', () => {
@@ -50,7 +50,7 @@ test('skills 0.9: every extra skill is complete with category and source', () =>
 
 test('skills 0.9: catalog fills category and source for all 42', () => {
   const catalog = skillCatalog()
-  assert.equal(catalog.length, 71)
+  assert.equal(catalog.length, 78)
   for (const sk of catalog) {
     assert.ok(sk.category, sk.id)
     assert.ok(sk.source, sk.id)
@@ -58,7 +58,7 @@ test('skills 0.9: catalog fills category and source for all 42', () => {
   }
   const byCategory = {}
   for (const sk of catalog) byCategory[sk.category] = (byCategory[sk.category] ?? 0) + 1
-  assert.deepEqual(byCategory, { 内容: 21, 视频: 8, 私域: 10, 直播: 4, 工具: 1, 经营: 23, 品牌: 4 })
+  assert.deepEqual(byCategory, { 内容: 24, 视频: 10, 私域: 10, 直播: 4, 工具: 3, 经营: 23, 品牌: 4 })
 })
 
 test('prompt library 0.9: entries parsed from all sources, meta sums to total', () => {
@@ -107,7 +107,7 @@ test('studio 0.9: snapshot carries promptLibrary meta only; search API wired', a
   const state = { bots: {}, rooms: {} }
   const studio = createStudioService({ state, store: { save() {} } })
   const snap = studio.snapshot()
-  assert.equal(snap.skills.length, 71)
+  assert.equal(snap.skills.length, 78)
   assert.equal(snap.promptLibrary.total, PROMPT_ENTRIES.length)
   assert.ok(!('results' in snap.promptLibrary), 'snapshot 不塞全量条目')
   const found = studio.searchPrompts({ q: '带货', limit: 5 })

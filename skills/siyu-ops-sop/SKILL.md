@@ -7,7 +7,7 @@ description: 幸运鑫私域运营SOP——私域从 0 不知道怎么搭，或�
 
 > 工作台按钮「私域体系/SOP」（私域运营）· by AI幸运鑫
 
-分类：私域 · 来源：custom-skills/siyu-ops-sop/SKILL.md（幸运鑫私域运营SOP v1.0.0，四模式：从0搭建/每日SOP/团队考核/体检）
+分类：私域 · 来源：GitHub xingyunxin/skills/siyu-ops-sop（幸运鑫私域运营SOP v1.1.0，完整资产随包 skills/siyu-ops-sop/）
 
 ## 解决什么实际问题
 

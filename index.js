@@ -89,8 +89,9 @@ import {
   createLocalSearch, createTaskQueue, webFetch, webSearch,
 } from './src/host/capabilities.js'
 import { registerCapabilityTools } from './src/host/capabilities-tools.js'
+import { createTasteService } from './src/host/taste.js'
 
-export const APP_VERSION = '0.19.0'
+export const APP_VERSION = '0.20.1'
 
 export const TEST_BOT_ID = 'test-bot'
 
@@ -179,6 +180,8 @@ export function createRuntime(ctx, config = {}) {
   const studio = createStudioService({ state, store })
   // 对话框（0.12.0）：一个项目/一件事一个对话框，消息流落盘。
   const dialogs = createDialogsService({ state, store })
+  // 审美档案（0.20.1）：存一次品牌审美，设计/内容岗派活自动带上。
+  const taste = createTasteService({ state, store })
   // 核心能力补齐（0.15.0）：真执行工具 / 定时任务 / 数据看板 / 备份。
   const execTools = createExecService({ state, store, dataDir: store.dir, ...(config.exec ?? {}) })
   const dashboard = createDashboardService({ state, store })
@@ -297,6 +300,14 @@ export function createRuntime(ctx, config = {}) {
     },
     async dispatchInRoom(roomId, assignments) {
       const dlg = dialogs.ensureForSource(`room:${roomId}`, { roomId, kind: 'room' })
+      // 审美档案注入（0.20.1）：设计/内容岗的任务带上生效档案，
+      // 对话框留可见提示，不黑箱。
+      assignments = (assignments ?? []).map((a) => {
+        const inj = taste.injectionFor(state.bots[a.botId])
+        if (!inj) return a
+        dialogs.append(dlg.id, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[a.botId]?.name ?? a.botId}` })
+        return { ...a, task: `${inj.text}\n\n任务：${a.task}` }
+      })
       dialogs.append(dlg.id, {
         role: 'user', title: '群派活',
         text: (assignments ?? []).map((a) => `@${state.bots[a.botId]?.name ?? a.botId}：${a.task}`).join('\n'),
@@ -417,14 +428,18 @@ export function createRuntime(ctx, config = {}) {
           : dialogs.create({ title: options.title ?? titleFromText(text), kind: options.kind ?? 'bot', botId })
       const frame = dialogs.contextFrame(dlg.id)
       dialogs.append(dlg.id, { role: 'user', text })
+      const inj = taste.injectionFor(state.bots[botId])
+      if (inj) {
+        dialogs.append(dlg.id, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[botId]?.name ?? botId}` })
+      }
       dialogs.setBusy(dlg.id, true)
       try {
-        const result = await turns.sendTurn(botId, `${frame}\n\n用户这次说：${text}`)
+        const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}\n\n用户这次说：${text}`)
         dialogs.append(dlg.id, {
           role: options.replyKind ?? 'bot', botId,
           title: options.replyTitle ?? null, text: result.reply,
         }, { read: options.read === true })
-        return { ...result, dialogId: dlg.id, dialogTitle: dlg.title }
+        return { ...result, dialogId: dlg.id, dialogTitle: dlg.title, tasteProfile: inj?.profile.name ?? null }
       } catch (err) {
         dialogs.append(dlg.id, { role: 'system', text: `执行失败：${String(err?.message ?? err)}` })
         throw err
@@ -468,10 +483,15 @@ export function createRuntime(ctx, config = {}) {
       // 成员对话框：一位或多位成员各回一条，都带同一份历史摘要。
       const frame = dialogs.contextFrame(dialogId)
       dialogs.append(dialogId, { role: 'user', text })
+      const injections = new Map((d.memberBotIds ?? []).map((botId) => [botId, taste.injectionFor(state.bots[botId])]))
+      for (const [botId, inj] of injections) {
+        if (inj) dialogs.append(dialogId, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[botId]?.name ?? botId}` })
+      }
       dialogs.setBusy(dialogId, true)
       try {
         const replies = await Promise.all((d.memberBotIds ?? []).map(async (botId) => {
-          const result = await turns.sendTurn(botId, `${frame}\n\n用户这次说：${text}`)
+          const inj = injections.get(botId)
+          const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}\n\n用户这次说：${text}`)
           dialogs.append(dialogId, { role: 'bot', botId, text: result.reply }, { read: true })
           return { botId, reply: result.reply }
         }))
@@ -627,6 +647,12 @@ export function createRuntime(ctx, config = {}) {
     importBackup(data, mode) { return backup.importBackup(data, { mode: mode ?? 'merge' }) },
     // 能力对齐（0.18.0）。
     capabilities() { return { table: CAPABILITY_TABLE, labels: CAPABILITY_STATUS_LABEL, appVersion: APP_VERSION } },
+    // 审美档案（0.20.1）。
+    tasteSnapshot() { return taste.snapshot() },
+    tasteSave(def) { return taste.save(def ?? {}) },
+    tasteDelete(id) { return taste.remove(id) },
+    tasteSetActive(id) { return taste.setActive(id ?? null) },
+    tasteEnableTemplate(templateId) { return taste.enableTemplate(templateId) },
     async webFetch(url) { return webFetch(url) },
     async webSearch(query) { return webSearch(query) },
     localSearch(query, options) { return localSearch.search(query, options ?? {}) },
@@ -733,6 +759,7 @@ export function createRuntime(ctx, config = {}) {
     taskQueue: taskQueue.list(),
     reminders: taskQueue.listReminders(),
     capabilities: CAPABILITY_TABLE,
+    taste: taste.snapshot(),
   })
   const disposeChannel = registerChannel(ctx, { userSide, state: panelState })
 
@@ -769,6 +796,7 @@ export function createRuntime(ctx, config = {}) {
     taskQueue,
     localSearch,
     fileManager,
+    taste,
     panelState,
     userSide,
     listBots: () => listBots(state),

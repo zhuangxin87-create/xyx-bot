@@ -7,7 +7,7 @@ description: 幸运鑫复购管家——老客买完就没下文、第二单总�
 
 > 工作台按钮「复购节奏与机制」（私域运营）· by AI幸运鑫
 
-分类：私域 · 来源：custom-skills/siyu-repurchase/SKILL.md（幸运鑫复购管家 v1.0.0，复购指标/节奏表/二购/12 种机制）
+分类：私域 · 来源：GitHub xingyunxin/skills/siyu-repurchase（幸运鑫复购管家 v1.1.0，完整资产随包 skills/siyu-repurchase/）
 
 ## 解决什么实际问题
 
