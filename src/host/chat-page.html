@@ -118,6 +118,7 @@ button{font-family:inherit;cursor:pointer}
   <button class="attention" id="attentionBtn"></button>
   <div class="task-overview" id="taskOverview"></div>
   <div class="taste-box" id="tasteBox"></div>
+  <div class="taste-box" id="browserBox"></div>
   <div class="filters" id="filters"></div>
   <div class="remind"><input type="datetime-local" id="remAt" title="提醒时间"><input type="text" id="remText" placeholder="提醒我：如 明早查私域未回复"><button id="remBtn">设提醒</button></div>
   <div class="dlg-list" id="dlgList"></div>
@@ -191,7 +192,7 @@ function showErr(e){const raw=String(e?.message||e);const h=humanizeErr(raw)
 function renderErr(raw,h){const el=$('err');el.style.display='block'
   el.innerHTML='<b>'+esc(h.head)+'</b>\n'+esc(h.tip)+'\n原文：'+esc(raw)
   +'<div><button id="errCopy" type="button">复制错误</button><button id="errClose" type="button">知道了，关掉</button></div>'
-  $('errCopy').onclick=()=>navigator.clipboard?.writeText('XYX 0.20.1 错误：'+raw)
+  $('errCopy').onclick=()=>navigator.clipboard?.writeText('XYX 0.21.0 错误：'+raw)
   $('errClose').onclick=clearErr}
 function clearErr(){$('err').style.display='none';try{localStorage.removeItem('xyx-last-error')}catch(_){}}
 function restoreErr(){try{const s=JSON.parse(localStorage.getItem('xyx-last-error')||'null');if(s?.raw)renderErr(s.raw,humanizeErr(s.raw))}catch(_){}}
@@ -201,7 +202,7 @@ async function load(){
   state=await api('/state')
   tasks=state.taskQueue||[]
   $('botSel').innerHTML=(state.bots||[]).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')
-  renderFilters();renderList();renderAttention();renderTaskOverview();renderTaste()
+  renderFilters();renderList();renderAttention();renderTaskOverview();renderTaste();renderBrowser()
   if(currentId)await openDialog(currentId,true)
 }
 function renderAttention(){const waiting=(state.dialogs||[]).filter(d=>d.progress.status==='waiting')
@@ -259,6 +260,31 @@ $('tasteForm').addEventListener('submit',async e=>{e.preventDefault()
     secondary:$('tfSecondary').value,fonts:$('tfFonts').value,likes:$('tfLikes').value,dislikes:$('tfDislikes').value,reference:$('tfReference').value})
     renderTaste();openTaste();$('hint').textContent='审美档案已保存，设计/内容岗派活自动带上'}
   catch(err){tasteFail(err)}})
+
+function renderBrowser(){const box=$('browserBox');const b=state.browser||{connected:false,pending:[],blockedDomains:[]}
+  const pend=(b.pending||[]).map(p=>'<div style="background:#5A2E4A;border:1px solid #A85A8A;border-radius:10px;padding:9px 11px;margin-top:8px;color:#FFE3F2">'
+    +'<b>等你确认：点「'+esc(p.elementText)+'」</b><div style="margin-top:3px">'+esc(p.reason)+'</div>'
+    +'<div style="color:#E8C8DC;font-size:12px;margin-top:2px">页面：《'+esc(p.title||'')+'》'+esc(p.url||'')+'</div>'
+    +'<div class="row"><button data-bapprove="'+esc(p.id)+'" style="background:#7C6CF0;color:#fff;border:none">确认执行</button>'
+    +'<button data-breject="'+esc(p.id)+'">取消，别点</button></div></div>').join('')
+  if(!b.connected){
+    box.innerHTML='<b>浏览器</b><div style="margin-top:5px;line-height:1.6">还没连接。点连接会用你电脑的 '+(b.detected?esc(b.detected.name):'Chrome/Edge')
+      +' 开一个 XYX 专用窗口，登录你自己登（XYX 不碰密码），登好小策小媒就能替你查后台、抓竞品、截图。</div>'
+      +'<div class="row"><button id="browserConnect">连接浏览器</button></div>'+pend
+  }else{
+    box.innerHTML='<b>浏览器 · 已连接</b>（'+esc(b.browserName||'')+'）<div style="margin-top:5px;word-break:break-all">当前页：《'+esc(b.page?.title||'')+'》<br>'+esc(b.page?.url||'')+'</div>'
+      +'<div class="row"><button id="browserShot">截当前页</button><button id="browserOff">断开</button></div>'
+      +'<div class="row"><input id="browserBlock" placeholder="域名黑名单，逗号分隔，如 pay.example.com" value="'+esc((b.blockedDomains||[]).join(', '))+'" style="flex:1;background:#120F1D;border:1px solid #332C4E;color:#F4F1FA;border-radius:9px;padding:6px 9px;min-width:0">'
+      +'<button id="browserBlockSave">存黑名单</button></div>'+pend
+  }
+  const on=async(fn)=>{try{state.browser=await fn();renderBrowser();if(currentId)await openDialog(currentId,true)}catch(e){showErr(e);try{state.browser=await api('/browser/status');renderBrowser()}catch(_){}}}
+  const c=$('browserConnect');if(c)c.onclick=()=>on(()=>api('/browser/connect',{}))
+  const off=$('browserOff');if(off)off.onclick=()=>on(()=>api('/browser/disconnect',{}))
+  const shot=$('browserShot');if(shot)shot.onclick=()=>on(async()=>{await api('/browser/action',{action:'screenshot',dialogId:currentId});return api('/browser/status')})
+  const bs=$('browserBlockSave');if(bs)bs.onclick=()=>on(()=>api('/browser/blocked-domains',{domains:$('browserBlock').value}))
+  box.querySelectorAll('[data-bapprove]').forEach(x=>x.onclick=()=>on(async()=>{await api('/browser/approve',{id:x.dataset.bapprove});return api('/browser/status')}))
+  box.querySelectorAll('[data-breject]').forEach(x=>x.onclick=()=>on(async()=>{await api('/browser/reject',{id:x.dataset.breject});return api('/browser/status')}))}
+
 function renderFilters(){
   const counts={}
   for(const d of state.dialogs||[])counts[d.progress.status]=(counts[d.progress.status]||0)+1

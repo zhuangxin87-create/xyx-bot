@@ -49,8 +49,8 @@ test('主面板进度徽标与对话界面入口', () => {
   assert.match(panel, /href="\/xyx-team\/chat"/)
 })
 
-test('版本号 0.20.1 与开源门面文件在包内', () => {
-  assert.equal(pkg.version, '0.20.1')
+test('版本号 0.21.0 与开源门面文件在包内', () => {
+  assert.equal(pkg.version, '0.21.0')
   assert.ok(pkg.files.includes('CHANGELOG.md'))
-  assert.ok(pkg.files.includes('docs/capabilities-0.20.1.md'))
+  assert.ok(pkg.files.includes('docs/capabilities-0.21.0.md'))
 })

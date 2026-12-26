@@ -90,8 +90,10 @@ import {
 } from './src/host/capabilities.js'
 import { registerCapabilityTools } from './src/host/capabilities-tools.js'
 import { createTasteService } from './src/host/taste.js'
+import { createBrowserService } from './src/host/browser.js'
+import { registerBrowserTools } from './src/host/browser-tools.js'
 
-export const APP_VERSION = '0.20.1'
+export const APP_VERSION = '0.21.0'
 
 export const TEST_BOT_ID = 'test-bot'
 
@@ -184,6 +186,24 @@ export function createRuntime(ctx, config = {}) {
   const taste = createTasteService({ state, store })
   // 核心能力补齐（0.15.0）：真执行工具 / 定时任务 / 数据看板 / 备份。
   const execTools = createExecService({ state, store, dataDir: store.dir, ...(config.exec ?? {}) })
+  // 浏览器操作 v1（0.21.0）：接本机 Chrome/Edge（独立资料目录，
+  // 登录用户自己登）；动作日志回对话框，截图作产出物附件。
+  const browser = createBrowserService({
+    state, store, dataDir: store.dir, outputsDir: execTools.outputsDir,
+    config: config.browser ?? {},
+    onLog: (item) => {
+      if (!item.dialogId) return
+      try {
+        dialogs.append(item.dialogId, {
+          role: item.attachment ? 'artifact' : 'system',
+          botId: item.botId ?? null,
+          title: item.attachment ? '浏览器截图' : null,
+          text: `🌐 ${item.detail}`,
+          attachment: item.attachment ?? undefined,
+        })
+      } catch {}
+    },
+  })
   const dashboard = createDashboardService({ state, store })
   const backup = createBackupService({ state, store, knowledge, exec: execTools, appVersion: APP_VERSION })
   // 能力对齐（0.18.0）：本地搜索 / 文件管理 / 任务队列 / 一次性提醒。
@@ -653,6 +673,26 @@ export function createRuntime(ctx, config = {}) {
     tasteDelete(id) { return taste.remove(id) },
     tasteSetActive(id) { return taste.setActive(id ?? null) },
     tasteEnableTemplate(templateId) { return taste.enableTemplate(templateId) },
+    // 浏览器操作（0.21.0）。
+    browserStatus() { return browser.snapshot() },
+    async browserConnect(body) { return browser.connect(body ?? {}) },
+    async browserDisconnect() { return browser.disconnect() },
+    browserSetBlockedDomains(list) { return browser.setBlockedDomains(list) },
+    async browserAction(body = {}) {
+      const meta = { botId: body.botId ?? null, dialogId: body.dialogId ?? null }
+      switch (body.action) {
+        case 'open': return browser.open(body.url, meta)
+        case 'read': return browser.read(meta)
+        case 'screenshot': return browser.screenshot(meta)
+        case 'click': return browser.click(body, meta)
+        case 'fill': return browser.fill(body, body.value, meta)
+        case 'scroll': return browser.scroll(body, meta)
+        case 'wait': return browser.wait(body, meta)
+        default: throw new Error(`未知浏览器动作 ${JSON.stringify(body.action)}（open/read/screenshot/click/fill/scroll/wait）`)
+      }
+    },
+    async browserApprove(id) { return browser.approvePending(id) },
+    browserReject(id) { return browser.rejectPending(id) },
     async webFetch(url) { return webFetch(url) },
     async webSearch(query) { return webSearch(query) },
     localSearch(query, options) { return localSearch.search(query, options ?? {}) },
@@ -730,6 +770,7 @@ export function createRuntime(ctx, config = {}) {
   }
   if (config.schedules?.timer !== false) taskQueue.startTimer(fireReminder)
   const disposeCapabilityTools = registerCapabilityTools(ctx, { state, localSearch, taskQueue, dialogs })
+  const disposeBrowserTools = registerBrowserTools(ctx, { state, browser })
 
   // S8 channel: when the host composition carries a web server, the
   // team panel page and its JSON API are registered on it (channel.js
@@ -760,6 +801,7 @@ export function createRuntime(ctx, config = {}) {
     reminders: taskQueue.listReminders(),
     capabilities: CAPABILITY_TABLE,
     taste: taste.snapshot(),
+    browser: browser.snapshot(),
   })
   const disposeChannel = registerChannel(ctx, { userSide, state: panelState })
 
@@ -797,6 +839,7 @@ export function createRuntime(ctx, config = {}) {
     localSearch,
     fileManager,
     taste,
+    browser,
     panelState,
     userSide,
     listBots: () => listBots(state),
@@ -813,6 +856,8 @@ export function createRuntime(ctx, config = {}) {
       if (disposeHandoffTools) disposeHandoffTools()
       if (disposePresetTools) disposePresetTools()
       if (disposeCapabilityTools) disposeCapabilityTools()
+      if (disposeBrowserTools) disposeBrowserTools()
+      void browser.disconnect().catch(() => {})
       // Agent teardown is async; the store close below does not depend on
       // it, so it is fired and left to settle on its own.
       if (turns) void turns.dispose().catch(() => {})

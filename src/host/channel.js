@@ -306,6 +306,21 @@ export function createApiHandler(surface) {
           return ok(surface.userSide.tasteSetActive(body.id ?? null))
         case 'POST /taste/template':
           return ok(surface.userSide.tasteEnableTemplate(body.templateId))
+        // 浏览器操作（0.21.0）
+        case 'GET /browser/status':
+          return ok(surface.userSide.browserStatus())
+        case 'POST /browser/connect':
+          return ok(await surface.userSide.browserConnect(body))
+        case 'POST /browser/disconnect':
+          return ok(await surface.userSide.browserDisconnect())
+        case 'POST /browser/blocked-domains':
+          return ok(surface.userSide.browserSetBlockedDomains(body.domains))
+        case 'POST /browser/action':
+          return ok(await surface.userSide.browserAction(body))
+        case 'POST /browser/approve':
+          return ok(await surface.userSide.browserApprove(body.id))
+        case 'POST /browser/reject':
+          return ok(surface.userSide.browserReject(body.id))
         case 'POST /web/fetch':
           return ok(await surface.userSide.webFetch(body.url))
         case 'POST /web/search':
