@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幸运鑫 Bot 团 · 对话</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#14111D;color:#F4F1FA;height:100vh;display:flex;overflow:hidden;font-size:14.5px}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#3A3350;border-radius:8px}
+/* 左侧对话列表 */
+.side{width:320px;flex:none;background:#1B1728;border-right:1px solid #2C2642;display:flex;flex-direction:column}
+.side-head{padding:16px 16px 10px;display:flex;align-items:center;gap:10px}
+.side-head img{width:38px;height:38px;object-fit:contain}
+.side-head b{font-size:16px}.side-head small{display:block;color:#A79CC4;font-size:11px;letter-spacing:.14em}
+.side-head .sp{flex:1}
+.icon-btn{background:#2A2440;color:#EDE9FA;border:1px solid #3A3358;border-radius:10px;padding:7px 11px;font-weight:700}
+.icon-btn:hover{background:#352E52}
+.search{margin:4px 14px 10px}
+.search input{width:100%;background:#120F1D;border:1px solid #332C4E;color:#F4F1FA;border-radius:12px;padding:9px 12px;outline:none}
+.filters{display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap}
+.filters button{background:none;border:1px solid #3A3358;color:#C9C0E2;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}
+.filters button.on{background:#7C6CF0;border-color:#7C6CF0;color:#fff}
+.dlg-list{flex:1;overflow-y:auto;padding:0 8px 12px}
+.dlg{padding:11px 12px;border-radius:14px;cursor:pointer;border:1px solid transparent}
+.dlg:hover{background:#231E36}.dlg.on{background:#2B2450;border-color:#4A3F7A}
+.dlg .t{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px}
+.dlg .t .title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg .prev{color:#A79CC4;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.dlg .meta{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:11.5px;color:#8E84B0}
+.badge{font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;flex:none}
+.b-doing{background:#2E4A3A;color:#8FE3B4}.b-half{background:#5A4420;color:#FFD28F}
+.b-waiting{background:#5A2E4A;color:#FFB3D9}.b-done{background:#2A2440;color:#A79CC4}.b-todo{background:#332C4E;color:#C9C0E2}
+.unread{background:#7C6CF0;color:#fff;border-radius:999px;min-width:19px;height:19px;display:grid;place-items:center;font-size:11px;font-weight:900;padding:0 5px}
+.pin{color:#FFD28F;font-size:12px}
+/* 主区 */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:radial-gradient(800px 400px at 70% -10%,rgba(124,108,240,.22),transparent 60%),#14111D}
+.main-head{padding:14px 22px;border-bottom:1px solid #2C2642;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.main-head h2{font-size:17px}.main-head .sub{color:#A79CC4;font-size:12.5px}
+.progress-bar{display:flex;gap:8px;align-items:center;padding:9px 22px;background:#1B1728;border-bottom:1px solid #2C2642;font-size:13px;flex-wrap:wrap}
+.progress-bar select,.progress-bar input{background:#120F1D;border:1px solid #332C4E;color:#F4F1FA;border-radius:9px;padding:6px 9px}
+.progress-bar button{background:#2A2440;color:#EDE9FA;border:1px solid #3A3358;border-radius:9px;padding:6px 12px;font-weight:700}
+.msgs{flex:1;overflow-y:auto;padding:22px}
+.msg{max-width:780px;margin:0 auto 16px;display:flex;gap:11px}
+.msg .av{width:34px;height:34px;flex:none;border-radius:12px;background:#2B2450;display:grid;place-items:center;overflow:hidden}
+.msg .av img{width:30px;height:30px;object-fit:contain}
+.msg.user{flex-direction:row-reverse}
+.msg.user .bubble{background:#7C6CF0;color:#fff;border-radius:16px 16px 4px 16px}
+.bubble{background:#211C33;border:1px solid #332C4E;border-radius:16px 16px 16px 4px;padding:12px 15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-width:88%}
+.msg.system{justify-content:center}.msg.system .bubble{background:none;border:none;color:#8E84B0;font-size:12.5px;text-align:center}
+.msg .who{font-size:12px;color:#A79CC4;margin-bottom:3px;font-weight:700}
+.attach{margin-top:9px;background:#17132A;border:1px solid #3A3358;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.attach img{max-width:220px;border-radius:9px;display:block}
+.attach a{color:#B7A8FF;font-weight:800;text-decoration:none}
+.task-card{max-width:780px;margin:0 auto 12px;background:#1E1930;border:1px solid #4A3F7A;border-left:4px solid #7C6CF0;border-radius:14px;padding:12px 15px}
+.task-card .th{display:flex;gap:9px;align-items:center;font-weight:800}
+.task-card .tb{color:#C9C0E2;font-size:13px;margin-top:5px;white-space:pre-wrap}
+.task-card button{background:#2A2440;color:#EDE9FA;border:1px solid #3A3358;border-radius:8px;padding:4px 11px;font-weight:700;margin-top:8px}
+.options{max-width:780px;margin:0 auto 14px;display:flex;gap:9px;flex-wrap:wrap}
+.options button{background:#241E3D;border:1.5px solid #7C6CF0;color:#E6E0FF;border-radius:999px;padding:9px 18px;font-weight:800}
+.options button:hover{background:#7C6CF0;color:#fff}
+.empty{max-width:560px;margin:12vh auto;text-align:center;color:#A79CC4;line-height:1.9}
+.empty img{width:110px;height:110px;object-fit:contain}
+.composer{padding:14px 22px 18px;border-top:1px solid #2C2642}
+.composer .box{max-width:820px;margin:0 auto;background:#1E1930;border:1px solid #3A3358;border-radius:18px;padding:10px}
+.composer textarea{width:100%;background:none;border:none;color:#F4F1FA;outline:none;resize:none;font-family:inherit;font-size:15px;min-height:46px}
+.composer .row{display:flex;gap:8px;align-items:center}
+.composer select{background:#120F1D;border:1px solid #332C4E;color:#F4F1FA;border-radius:9px;padding:7px 9px}
+.send{background:#7C6CF0;color:#fff;border:none;border-radius:12px;padding:9px 22px;font-weight:900}
+.send:disabled{opacity:.5}.ghost{background:#2A2440;color:#EDE9FA;border:1px solid #3A3358;border-radius:12px;padding:9px 14px;font-weight:700}
+.err{display:none;max-width:820px;margin:0 auto 10px;background:#4A2430;border:1px solid #8A4A5A;color:#FFD9DE;border-radius:12px;padding:10px 14px;font-size:13.5px;white-space:pre-wrap}
+/* 能力抽屉 */
+.drawer{position:fixed;inset:0;background:rgba(8,6,14,.72);display:none;place-items:center;z-index:9}
+.drawer.on{display:grid}
+.drawer .card{background:#1E1930;border:1px solid #3A3358;border-radius:20px;max-width:860px;width:94vw;max-height:86vh;overflow:auto;padding:24px}
+.drawer table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.drawer td,.drawer th{border-bottom:1px solid #2C2642;padding:9px 8px;text-align:left;vertical-align:top;line-height:1.6}
+.st-done{color:#8FE3B4;font-weight:900}.st-key{color:#FFD28F;font-weight:900}.st-host{color:#FFB3A8;font-weight:900}
+.attention{display:none;margin:0 14px 10px;background:#5A2E4A;border:1px solid #A85A8A;color:#FFE3F2;border-radius:12px;padding:10px 12px;font-weight:800;text-align:left;width:calc(100% - 28px)}
+.attention.on{display:block}
+.task-overview{margin:0 14px 10px;background:#17132A;border:1px solid #332C4E;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#C9C0E2}
+.task-overview b{color:#F4F1FA}.task-overview .row{display:flex;gap:6px;align-items:center;margin-top:6px;cursor:pointer}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}.dot.waiting{background:#FF8FC7;box-shadow:0 0 8px #FF8FC7}.dot.doing{background:#8FE3B4}.dot.failed{background:#FF8F8F}.dot.queued{background:#FFD28F}
+.tpl-grid{display:grid;gap:10px;margin-top:18px;text-align:left}
+.tpl{background:#1E1930;border:1px solid #3A3358;border-radius:14px;padding:13px 15px;color:#EDE9FA;text-align:left}
+.tpl:hover{border-color:#7C6CF0}.tpl b{display:block;font-size:14.5px}.tpl span{color:#A79CC4;font-size:12.5px;line-height:1.6}
+.err button{background:#2A2440;color:#EDE9FA;border:1px solid #8A4A5A;border-radius:8px;padding:3px 10px;margin-left:8px;font-weight:700}
+.remind{display:flex;gap:6px;margin:0 14px 10px}.remind input{background:#120F1D;border:1px solid #332C4E;color:#F4F1FA;border-radius:10px;padding:8px;min-width:0}
+.remind input[type=text]{flex:1}.remind button{background:#2A2440;color:#EDE9FA;border:1px solid #3A3358;border-radius:10px;padding:8px 11px;font-weight:700}
+.search-results{max-width:780px;margin:0 auto 14px;background:#1E1930;border:1px solid #3A3358;border-radius:14px;padding:13px 15px}
+.search-results .hit{padding:8px 0;border-bottom:1px solid #2C2642;cursor:pointer}.search-results .hit:last-child{border:none}
+.kbd{color:#8E84B0;font-size:11px}
+@media(max-width:820px){.side{width:230px}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="side-head">
+    <img src="/xyx-team/mascot.png" alt="">
+    <div><b>幸运鑫 Bot 团</b><small>XYX · 对话</small></div>
+    <div class="sp"></div>
+    <button class="icon-btn" id="capBtn" title="能力对照表">能力</button>
+    <button class="icon-btn" id="panelBtn" title="团队面板">面板</button>
+  </div>
+  <div class="search"><input id="search" placeholder="搜对话框；回车搜记忆/知识库/文件（Ctrl+K）"></div>
+  <button class="attention" id="attentionBtn"></button>
+  <div class="task-overview" id="taskOverview"></div>
+  <div class="filters" id="filters"></div>
+  <div class="remind"><input type="datetime-local" id="remAt" title="提醒时间"><input type="text" id="remText" placeholder="提醒我：如 明早查私域未回复"><button id="remBtn">设提醒</button></div>
+  <div class="dlg-list" id="dlgList"></div>
+</aside>
+<main class="main">
+  <div class="main-head" id="mainHead"><h2>选一个对话框，或开一件新事</h2></div>
+  <div class="progress-bar" id="progressBar" style="display:none"></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="composer">
+    <div class="err" id="err"></div>
+    <div class="box">
+      <textarea id="input" placeholder="说一件新事，如：帮我把这周私域未回复客户按意向分层，列跟进话术…（Enter 发送，Shift+Enter 换行，Ctrl+N 新事情，Ctrl+J 跳到等你确认）"></textarea>
+      <div class="row">
+        <select id="botSel" title="新事情派给谁"></select>
+        <button class="ghost" id="newBtn">＋ 新事情</button>
+        <button class="ghost" id="queueBtn" title="入队后台跑，不阻塞当前对话">后台派活</button>
+        <div style="flex:1"></div>
+        <span id="hint" style="color:#8E84B0;font-size:12px"></span>
+        <button class="send" id="sendBtn">发送</button>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="drawer" id="drawer"><div class="card">
+  <div style="display:flex;align-items:center"><h3 style="flex:1">能力对照表（诚实版）</h3><button class="icon-btn" id="drawerClose">关闭</button></div>
+  <p style="color:#A79CC4;font-size:13px;margin-top:6px">本地能真做的已补齐；需 Key 的标明；宿主不支持的不假装。</p>
+  <div id="capTable"></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id)
+let state=null,currentId=null,filter='all',tasks=[]
+const FILTERS=[['all','全部'],['waiting','等你确认'],['half','做到一半'],['doing','进行中'],['done','已完成']]
+async function api(path,body){
+  const res=await fetch('/api/xyx-team'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{})
+  const data=await res.json().catch(()=>({ok:false,error:{message:'响应不是 JSON'}}))
+  if(!data.ok)throw new Error(data.error?.message||('HTTP '+res.status))
+  return data.result
+}
+function humanizeErr(msg){const m=String(msg||'未知错误')
+  if(/Failed to fetch|NetworkError|ECONNREFUSED|连不上/i.test(m))return{head:'没成：连不上本机团队服务。',tip:'确认 dsh web 还在运行，刷新页面后再发送。输入还留着，不用重打。'}
+  if(/没有对话服务|宿主没有可用的对话驱动/.test(m))return{head:'没成：当前没有可用的模型服务。',tip:'去 DSH 设置 → Models 填 API Key 并选默认模型，保存后重开 dsh web 再发送。Key 只填本地。'}
+  if(/402|余额|insufficient|quota|额度|billing/i.test(m))return{head:'没成：模型账户余额/额度不够。',tip:'去模型官方控制台充值或看额度，再回来发送。'}
+  if(/429|rate.?limit|限流/i.test(m))return{head:'没成：模型接口限流（请求太密）。',tip:'等一分钟再发送，不用改内容。'}
+  if(/401|403|unauthorized|invalid.*key|api.?key|鉴权|密钥/i.test(m))return{head:'没成：模型 Key 没填对或没被接受。',tip:'去 DSH 设置 → Models 核对 API Key，改好回来再发送。Key 只填本地，不要发聊天里。'}
+  if(/启动失败|模型没配好|Models|默认模型|provider|model/i.test(m))return{head:'没成：多半是模型没配好。',tip:'去 DSH 设置 → Models 确认已填 Key 并选默认模型，改好重开 dsh web 再发送。'}
+  return{head:'没成，原因在下面。',tip:'先重试一次；还不行点「复制错误」把原文发给 Muse。'}}
+function showErr(e){const raw=String(e?.message||e);const h=humanizeErr(raw)
+  try{localStorage.setItem('xyx-last-error',JSON.stringify({raw,at:Date.now()}))}catch(_){}
+  renderErr(raw,h)}
+function renderErr(raw,h){const el=$('err');el.style.display='block'
+  el.innerHTML='<b>'+esc(h.head)+'</b>\n'+esc(h.tip)+'\n原文：'+esc(raw)
+  +'<div><button id="errCopy" type="button">复制错误</button><button id="errClose" type="button">知道了，关掉</button></div>'
+  $('errCopy').onclick=()=>navigator.clipboard?.writeText('XYX 0.19.0 错误：'+raw)
+  $('errClose').onclick=clearErr}
+function clearErr(){$('err').style.display='none';try{localStorage.removeItem('xyx-last-error')}catch(_){}}
+function restoreErr(){try{const s=JSON.parse(localStorage.getItem('xyx-last-error')||'null');if(s?.raw)renderErr(s.raw,humanizeErr(s.raw))}catch(_){}}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function botName(id){return state?.bots?.find(b=>b.id===id)?.name||id||''}
+async function load(){
+  state=await api('/state')
+  tasks=state.taskQueue||[]
+  $('botSel').innerHTML=(state.bots||[]).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')
+  renderFilters();renderList();renderAttention();renderTaskOverview()
+  if(currentId)await openDialog(currentId,true)
+}
+function renderAttention(){const waiting=(state.dialogs||[]).filter(d=>d.progress.status==='waiting')
+  const btn=$('attentionBtn');btn.classList.toggle('on',waiting.length>0)
+  btn.textContent=waiting.length?('有 '+waiting.length+' 件事等你确认，点我逐个处理（Ctrl+J）'):''
+  btn.onclick=()=>nextWaiting()}
+function nextWaiting(){const waiting=(state.dialogs||[]).filter(d=>d.progress.status==='waiting')
+  if(!waiting.length)return;const i=waiting.findIndex(d=>d.id===currentId)
+  openDialog(waiting[(i+1)%waiting.length].id)}
+function renderTaskOverview(){const el=$('taskOverview');const active=tasks.filter(t=>['queued','running','failed'].includes(t.status))
+  if(!active.length){el.innerHTML='<b>后台任务</b> · 现在没有在跑的活。点「后台派活」可并行派，关掉页面回来也在。';return}
+  const label={queued:'排队中',running:'进行中',failed:'失败可重试'}
+  el.innerHTML='<b>后台任务 · '+active.length+' 件</b>'+active.slice(0,6).map(t=>
+    '<div class="row" data-task-dlg="'+esc(t.dialogId||'')+'"><span class="dot '+(t.status==='running'?'doing':t.status==='failed'?'failed':'queued')+'"></span><span>'+esc(t.title)+'</span><span class="kbd">'+label[t.status]+'</span></div>').join('')
+  el.querySelectorAll('[data-task-dlg]').forEach(r=>r.onclick=()=>{if(r.dataset.taskDlg)openDialog(r.dataset.taskDlg)})}
+function renderFilters(){
+  const counts={}
+  for(const d of state.dialogs||[])counts[d.progress.status]=(counts[d.progress.status]||0)+1
+  $('filters').innerHTML=FILTERS.map(([k,label])=>`<button data-f="${k}" class="${filter===k?'on':''}">${label}${k!=='all'&&counts[k]?' '+counts[k]:''}</button>`).join('')
+  $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderFilters();renderList()})
+}
+function renderList(){
+  const q=$('search').value.trim().toLowerCase()
+  let list=state.dialogs||[]
+  if(filter!=='all')list=list.filter(d=>d.progress.status===filter)
+  if(q)list=list.filter(d=>(d.title+' '+(d.lastMessage?.preview||'')).toLowerCase().includes(q))
+  $('dlgList').innerHTML=list.length?list.map(d=>`
+    <div class="dlg ${d.id===currentId?'on':''}" data-id="${d.id}">
+      <div class="t">${d.progress.pinned?'<span class="pin">📌</span>':''}<span class="title">${esc(d.title)}</span>
+      <span class="badge b-${d.progress.status}">${d.progress.label}</span>
+      ${d.unread?`<span class="unread">${d.unread}</span>`:''}</div>
+      <div class="prev">${esc(d.progress.step||d.lastMessage?.preview||'')}</div>
+      <div class="meta"><span>${esc((d.memberBotIds||[]).map(botName).join('、'))}</span><span>${d.messageCount} 条</span>
+      <span>${d.updatedAt?new Date(d.updatedAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}</span></div>
+    </div>`).join(''):'<div style="padding:18px;color:#8E84B0">没有符合的对话框。</div>'
+  $('dlgList').querySelectorAll('.dlg').forEach(el=>el.onclick=()=>openDialog(el.dataset.id))
+}
+async function openDialog(id,keepScroll){
+  currentId=id
+  const d=await api('/dialogs/get?dialogId='+encodeURIComponent(id))
+  renderList()
+  $('mainHead').innerHTML=`<h2>${esc(d.title)}</h2><span class="badge b-${d.progress.status}">${d.progress.label}</span>
+    <span class="sub">${esc((d.memberBotIds||[]).map(botName).join('、'))} · ${d.messageCount} 条消息</span>`
+  const bar=$('progressBar');bar.style.display='flex'
+  bar.innerHTML=`<b>做到哪了：</b>
+    <select id="pStatus">${[['doing','进行中'],['half','做到一半'],['waiting','等你确认'],['done','已完成'],['todo','待开始']].map(([v,l])=>`<option value="${v}" ${d.progress.status===v?'selected':''}>${l}</option>`).join('')}</select>
+    <input id="pStep" placeholder="当前一步，如：第2/4步 已出选题表" value="${esc(d.progress.step||'')}" style="flex:1;min-width:180px">
+    <input id="pNext" placeholder="下一步 / 等你确认什么" value="${esc(d.progress.nextAction||'')}" style="flex:1;min-width:160px">
+    <button id="pSave">存进度</button>
+    <button id="pPin">${d.progress.pinned?'取消置顶':'置顶'}</button>
+    ${d.progress.status==='half'?'<button id="pResume" style="background:#7C6CF0;color:#fff;border:none">断点续做</button>':''}`
+  $('pSave').onclick=async()=>{try{await api('/dialogs/progress',{dialogId:id,status:$('pStatus').value,step:$('pStep').value,nextAction:$('pNext').value});await load()}catch(e){showErr(e)}}
+  $('pPin').onclick=async()=>{try{await api('/dialogs/progress',{dialogId:id,pinned:!d.progress.pinned});await load()}catch(e){showErr(e)}}
+  const resume=$('pResume');if(resume)resume.onclick=()=>{$('input').value='接着上次做到一半的地方继续，先说清上次做到哪、还剩什么，再往下做。';send()}
+  const myTasks=tasks.filter(t=>t.dialogId===id)
+  const taskHtml=myTasks.map(t=>`<div class="task-card"><div class="th">🗂 后台任务 · ${esc(t.title)}
+    <span class="badge ${t.status==='done'?'b-done':t.status==='failed'?'b-half':'b-doing'}">${{queued:'排队中',running:'进行中',done:'已完成',failed:'失败可重试',cancelled:'已取消'}[t.status]||t.status}</span></div>
+    <div class="tb">${esc(t.text)}${t.error?'\n失败原因：'+esc(t.error):''}${t.note?'\n'+esc(t.note):''}</div>
+    ${t.status==='failed'?`<button data-retry="${t.id}">重试</button>`:''}
+    ${['queued','running'].includes(t.status)?`<button data-cancel="${t.id}">取消</button>`:''}</div>`).join('')
+  const msgHtml=(d.messages||[]).map(m=>{
+    if(m.role==='system')return `<div class="msg system"><div class="bubble">${esc(m.text)}</div></div>`
+    const isUser=m.role==='user'
+    const attach=m.attachment?`<div class="attach">${/\.(png|jpe?g)$/i.test(m.attachment.name)?`<img src="${esc(m.attachment.downloadPath)}" alt="">`:''}
+      <div><b>${esc(m.attachment.name)}</b><div style="color:#A79CC4;font-size:12px">${m.attachment.size?Math.round(m.attachment.size/1024)+' KB':''}</div>
+      <a href="${esc(m.attachment.downloadPath)}">下载附件</a></div></div>`:''
+    return `<div class="msg ${isUser?'user':''}">${isUser?'':`<div class="av"><img src="/xyx-team/mascot.png" alt=""></div>`}
+      <div><div class="who">${isUser?'我':esc(botName(m.botId)||'小伙伴')}${m.title?' · '+esc(m.title):''}</div>
+      <div class="bubble">${esc(m.text)}${attach}</div></div></div>`
+  }).join('')
+  const options=d.progress.status==='waiting'
+    ?`<div class="options"><button data-opt="可以，就按这个继续做。">可以，继续</button>
+      <button data-opt="先别继续，我要改一下方向：">改一下</button>
+      <button data-opt="这件事到这里可以了，总结收尾。">收尾完成</button></div>`:''
+  $('msgs').innerHTML=taskHtml+msgHtml+options
+  $('msgs').querySelectorAll('[data-retry]').forEach(b=>b.onclick=async()=>{await api('/queue/retry',{taskId:b.dataset.retry});await load()})
+  $('msgs').querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{await api('/queue/cancel',{taskId:b.dataset.cancel});await load()})
+  $('msgs').querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{$('input').value=b.dataset.opt;send()})
+  if(!keepScroll)$('msgs').scrollTop=$('msgs').scrollHeight
+}
+async function send(){
+  const text=$('input').value.trim();if(!text)return
+  clearErr();$('sendBtn').disabled=true;$('hint').textContent='干活中…'
+  try{
+    if(currentId){await api('/dialogs/send',{dialogId:currentId,text})}
+    else{
+      const r=await api('/bots/talk',{botId:$('botSel').value,text})
+      currentId=r.dialogId
+    }
+    $('input').value='';await load()
+  }catch(e){showErr(e);await load().catch(()=>{})}
+  finally{$('sendBtn').disabled=false;$('hint').textContent=''}
+}
+$('sendBtn').onclick=send
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}})
+$('newBtn').onclick=()=>{currentId=null;$('mainHead').innerHTML='<h2>新事情</h2><span class="sub">选一位小伙伴，在下面说清要做什么，发送即开新对话框</span>';$('progressBar').style.display='none';$('msgs').innerHTML=`<div class="empty"><img src="/xyx-team/mascot.png" alt=""><div>一件事一个对话框。做到一半关掉也没事，回来在左边列表找它。<br>不知道第一句说什么？点一张卡，指令会填进输入框，改完再发。</div>
+<div class="tpl-grid">
+<button class="tpl" data-tpl="帮我整理今天私域未回复客户：按意向高低分层，每人给一句跟进话术。资料不够就先列出要我补什么，不要编客户信息。"><b>私域今日跟进清单</b><span>产出：分层名单 + 每人一句跟进话术</span></button>
+<button class="tpl" data-tpl="帮我自查这段直播话术有没有合规风险：逐句标出问题、说明风险、给改法。话术我下一条发你，先确认你需要我提供什么。"><b>直播话术合规自查</b><span>产出：逐句风险标注 + 修改版话术</span></button>
+<button class="tpl" data-tpl="帮我拆一个竞品直播间：我给你账号名或录屏后，你拆它的话术结构、逼单节奏和可借鉴点，只学逻辑不搬原话。先告诉我要准备什么资料。"><b>竞品直播间拆解</b><span>产出：结构拆解 + 能用在自己直播间的改法</span></button>
+</div></div>`
+  $('msgs').querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('input').value=b.dataset.tpl;$('input').focus()});renderList();$('input').focus()}
+$('queueBtn').onclick=async()=>{
+  const text=$('input').value.trim();if(!text){showErr(new Error('先在输入框写清要后台跑的活'));return}
+  try{await api('/queue/enqueue',{botId:$('botSel').value,text,dialogId:currentId});$('input').value='';await load()}catch(e){showErr(e)}
+}
+$('search').addEventListener('input',renderList)
+$('panelBtn').onclick=()=>{location.href='/xyx-team'}
+$('capBtn').onclick=async()=>{
+  const caps=await api('/capabilities')
+  $('capTable').innerHTML=`<table><tr><th>能力</th><th>Muse</th><th>XYX</th><th>状态</th></tr>${caps.table.map(r=>`<tr><td><b>${esc(r.area)}</b></td><td>${esc(r.muse)}</td><td>${esc(r.xyx)}</td><td class="st-${r.status}">${esc(caps.labels[r.status])}</td></tr>`).join('')}</table>`
+  $('drawer').classList.add('on')
+}
+$('drawerClose').onclick=()=>$('drawer').classList.remove('on')
+$('remBtn').onclick=async()=>{const at=$('remAt').value,text=$('remText').value.trim()
+  if(!at||!text){showErr(new Error('设提醒要选时间和写清提醒什么，如：明早 9 点查私域未回复'));return}
+  try{await api('/reminders/create',{at,text,dialogId:currentId});$('remText').value='';$('hint').textContent='提醒已设，到点落对话框（电脑关机不跑）'}catch(e){showErr(e)}}
+$('search').addEventListener('keydown',async e=>{if(e.key!=='Enter')return
+  const q=$('search').value.trim();if(!q)return
+  try{const r=await api('/search/local',{query:q})
+    $('msgs').innerHTML='<div class="search-results"><b>本地搜索「'+esc(q)+'」· '+r.total+' 条</b>'
+    +(r.hits.length?r.hits.map(h=>'<div class="hit" data-ref="'+esc(h.ref)+'" data-src="'+esc(h.source)+'"><b>['+esc(h.source)+'] '+esc(h.title)+'</b><div style="color:#A79CC4;font-size:12.5px">'+esc(h.snippet)+'</div></div>').join('')
+      :'<div class="hit">记忆、对话框、知识库、工作区文件里都没搜到。换个词试试。</div>')+'</div>'
+    $('msgs').querySelectorAll('.hit[data-src="对话框"]').forEach(el=>el.onclick=()=>openDialog(el.dataset.ref))
+  }catch(err){showErr(err)}})
+document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod)return
+  const k=e.key.toLowerCase()
+  if(k==='k'){e.preventDefault();$('search').focus();$('search').select()}
+  else if(k==='n'){e.preventDefault();$('newBtn').click()}
+  else if(k==='j'){e.preventDefault();nextWaiting()}})
+restoreErr()
+load().then(()=>{if(!currentId){const first=(state.dialogs||[]).find(d=>['waiting','half','doing'].includes(d.progress.status));if(first)openDialog(first.id);else $('newBtn').click()}}).catch(showErr)
+setInterval(()=>{if(!document.hidden)load().catch(()=>{})},15000)
+</script>
+</body>
+</html>

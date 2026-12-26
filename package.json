@@ -1,0 +1,72 @@
+{
+  "author": "AI幸运鑫",
+  "description": "XYX Bot（幸运鑫 Bot 团）: a Chinese role-based Bot team plugin for DeepSeek Harness — long-lived Bots with memory, a Main Bot, group-chat dispatch and @ handoffs. by AI幸运鑫",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0",
+    "node": ">=22.19"
+  },
+  "exports": {
+    ".": "./plugin.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "plugin.js",
+    "index.js",
+    "src/host/",
+    "src/client/",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "docs/channels-feishu-wecom.md",
+    "channels.env.example",
+    "README.md",
+    "LICENSE",
+    "docs/channels-kf-guide.md",
+    "docs/kf-产品表模板.csv",
+    "skills/",
+    "docs/capabilities-0.19.0.md",
+    "CHANGELOG.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "bot",
+    "multi-agent",
+    "agents"
+  ],
+  "license": "Apache-2.0",
+  "main": "plugin.js",
+  "name": "xingyunxin-bot-team",
+  "dependencies": {
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": "*"
+  },
+  "optionalDependencies": {
+    "@larksuiteoapi/node-sdk": "^1.77.0"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "type": "module",
+  "version": "0.19.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhuangxin87-create/xyx-bot.git"
+  },
+  "homepage": "https://github.com/zhuangxin87-create/xyx-bot#readme",
+  "bugs": {
+    "url": "https://github.com/zhuangxin87-create/xyx-bot/issues"
+  }
+}

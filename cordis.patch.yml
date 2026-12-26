@@ -1,0 +1,13 @@
+# Mounts the XYX Bot team host plugin under its own Cordis row id.
+# The row id must stay `xyx-team`: the bare id `bot` is taken by another
+# team plugin in the ecosystem, and reusing it would collide on install.
+- insert:
+    - id: xyx-team
+      name: xingyunxin-bot-team
+      config:
+        seedTestBot: false
+        ensureMainBot: true
+        # 开箱即美（0.5.0）：首装自动装配 14 岗上墙 + 示例知识库，老团队升级补齐，
+        # 打开面板就是完整团队；老团队永不触发（onboarding.js）。
+        onboarding:
+          seedOnFirstRun: true
