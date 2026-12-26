@@ -90,10 +90,11 @@ import {
 } from './src/host/capabilities.js'
 import { registerCapabilityTools } from './src/host/capabilities-tools.js'
 import { createTasteService } from './src/host/taste.js'
+import { createMarketingService } from './src/host/marketing.js'
 import { createBrowserService } from './src/host/browser.js'
 import { registerBrowserTools } from './src/host/browser-tools.js'
 
-export const APP_VERSION = '0.21.0'
+export const APP_VERSION = '0.22.0'
 
 export const TEST_BOT_ID = 'test-bot'
 
@@ -184,6 +185,7 @@ export function createRuntime(ctx, config = {}) {
   const dialogs = createDialogsService({ state, store })
   // 审美档案（0.20.1）：存一次品牌审美，设计/内容岗派活自动带上。
   const taste = createTasteService({ state, store })
+  const marketing = createMarketingService()
   // 核心能力补齐（0.15.0）：真执行工具 / 定时任务 / 数据看板 / 备份。
   const execTools = createExecService({ state, store, dataDir: store.dir, ...(config.exec ?? {}) })
   // 浏览器操作 v1（0.21.0）：接本机 Chrome/Edge（独立资料目录，
@@ -324,9 +326,12 @@ export function createRuntime(ctx, config = {}) {
       // 对话框留可见提示，不黑箱。
       assignments = (assignments ?? []).map((a) => {
         const inj = taste.injectionFor(state.bots[a.botId])
-        if (!inj) return a
-        dialogs.append(dlg.id, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[a.botId]?.name ?? a.botId}` })
-        return { ...a, task: `${inj.text}\n\n任务：${a.task}` }
+        const mkt = marketing.injectionFor(state.bots[a.botId], a.task)
+        if (inj) dialogs.append(dlg.id, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[a.botId]?.name ?? a.botId}` })
+        if (mkt) dialogs.append(dlg.id, { role: 'system', text: `已带营销技能「${mkt.names.join('、')}」派给${state.bots[a.botId]?.name ?? a.botId}` })
+        const blocks = [inj?.text, mkt?.text].filter(Boolean)
+        if (!blocks.length) return a
+        return { ...a, task: `${blocks.join('\n\n')}\n\n任务：${a.task}` }
       })
       dialogs.append(dlg.id, {
         role: 'user', title: '群派活',
@@ -452,14 +457,18 @@ export function createRuntime(ctx, config = {}) {
       if (inj) {
         dialogs.append(dlg.id, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[botId]?.name ?? botId}` })
       }
+      const mkt = marketing.injectionFor(state.bots[botId], text)
+      if (mkt) {
+        dialogs.append(dlg.id, { role: 'system', text: `已带营销技能「${mkt.names.join('、')}」派给${state.bots[botId]?.name ?? botId}` })
+      }
       dialogs.setBusy(dlg.id, true)
       try {
-        const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}\n\n用户这次说：${text}`)
+        const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}${mkt ? `\n\n${mkt.text}` : ''}\n\n用户这次说：${text}`)
         dialogs.append(dlg.id, {
           role: options.replyKind ?? 'bot', botId,
           title: options.replyTitle ?? null, text: result.reply,
         }, { read: options.read === true })
-        return { ...result, dialogId: dlg.id, dialogTitle: dlg.title, tasteProfile: inj?.profile.name ?? null }
+        return { ...result, dialogId: dlg.id, dialogTitle: dlg.title, tasteProfile: inj?.profile.name ?? null, marketingSkills: mkt?.skills ?? [] }
       } catch (err) {
         dialogs.append(dlg.id, { role: 'system', text: `执行失败：${String(err?.message ?? err)}` })
         throw err
@@ -507,11 +516,16 @@ export function createRuntime(ctx, config = {}) {
       for (const [botId, inj] of injections) {
         if (inj) dialogs.append(dialogId, { role: 'system', text: `已带审美档案「${inj.profile.name}」派给${state.bots[botId]?.name ?? botId}` })
       }
+      const mktInjections = new Map((d.memberBotIds ?? []).map((botId) => [botId, marketing.injectionFor(state.bots[botId], text)]))
+      for (const [botId, mkt] of mktInjections) {
+        if (mkt) dialogs.append(dialogId, { role: 'system', text: `已带营销技能「${mkt.names.join('、')}」派给${state.bots[botId]?.name ?? botId}` })
+      }
       dialogs.setBusy(dialogId, true)
       try {
         const replies = await Promise.all((d.memberBotIds ?? []).map(async (botId) => {
           const inj = injections.get(botId)
-          const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}\n\n用户这次说：${text}`)
+          const mkt = mktInjections.get(botId)
+          const result = await turns.sendTurn(botId, `${frame}${inj ? `\n\n${inj.text}` : ''}${mkt ? `\n\n${mkt.text}` : ''}\n\n用户这次说：${text}`)
           dialogs.append(dialogId, { role: 'bot', botId, text: result.reply }, { read: true })
           return { botId, reply: result.reply }
         }))

@@ -19,11 +19,12 @@
 
 import { EXTRA_SKILLS } from './skills-extra.js'
 import { ROLE_SKILLS } from './skills-roles.js'
+import { MARKETING_SKILLS } from './skills-marketing.js'
 import { CONTENT_IRON_RULES } from './content-system.js'
 
 export { CONTENT_IRON_RULES }
 
-export { EXTRA_SKILLS, ROLE_SKILLS }
+export { EXTRA_SKILLS, ROLE_SKILLS, MARKETING_SKILLS }
 
 export const SKILL_IRON_RULES = Object.freeze([
 '不编造：只用输入和知识库口径；数字未核实标「未核实」，没给的数据写「待确认」，不编造播放量/销量/粉丝数。',
@@ -290,7 +291,7 @@ task: (p) => `把复盘结论回流成选题：${p.conclusion || ''}。`,
 },
 ])
 
-export const STUDIO_SKILLS = Object.freeze([...BASE_SKILLS, ...EXTRA_SKILLS, ...ROLE_SKILLS])
+export const STUDIO_SKILLS = Object.freeze([...BASE_SKILLS, ...EXTRA_SKILLS, ...ROLE_SKILLS, ...MARKETING_SKILLS])
 
 // 原 25 套的 category/source 默认填充（扩展套自带）。
 const BASE_CATEGORY_BY_MODULE = [

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { STUDIO_SKILLS, skillById } from '../src/host/skills.js'
 
 test('skills 0.20: GitHub 已公开 Skill 全装入挂岗，总数 78', () => {
-  assert.equal(STUDIO_SKILLS.length, 78)
+  assert.equal(STUDIO_SKILLS.length, 86)
   const expect = {
     'brand-matrix-geo': 'brand-strategy',
     'motion-studio': 'designer',

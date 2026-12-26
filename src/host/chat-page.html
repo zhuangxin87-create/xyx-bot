@@ -192,7 +192,7 @@ function showErr(e){const raw=String(e?.message||e);const h=humanizeErr(raw)
 function renderErr(raw,h){const el=$('err');el.style.display='block'
   el.innerHTML='<b>'+esc(h.head)+'</b>\n'+esc(h.tip)+'\n原文：'+esc(raw)
   +'<div><button id="errCopy" type="button">复制错误</button><button id="errClose" type="button">知道了，关掉</button></div>'
-  $('errCopy').onclick=()=>navigator.clipboard?.writeText('XYX 0.21.0 错误：'+raw)
+  $('errCopy').onclick=()=>navigator.clipboard?.writeText('XYX 0.22.0 错误：'+raw)
   $('errClose').onclick=clearErr}
 function clearErr(){$('err').style.display='none';try{localStorage.removeItem('xyx-last-error')}catch(_){}}
 function restoreErr(){try{const s=JSON.parse(localStorage.getItem('xyx-last-error')||'null');if(s?.raw)renderErr(s.raw,humanizeErr(s.raw))}catch(_){}}
