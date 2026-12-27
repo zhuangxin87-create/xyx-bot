@@ -143,5 +143,5 @@ test('taste: 对话页入口/空状态/编辑抽屉在页面里', () => {
   assert.match(chat, /id="tasteDrawer"/)
   assert.match(chat, /示例模板（一键启用/)
   assert.match(chat, /\/taste\/save/)
-  assert.match(chat, /XYX 0\.22\.0 错误/)
+  assert.match(chat, /XYX 0\.22\.1 错误/)
 })

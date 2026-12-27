@@ -47,7 +47,7 @@ test('bridge: external chat maps to bound room, plain text goes to default bot',
   const sent = []
   const bridge = createChannelBridge({
     channel: 'wecom', runtime,
-    config: { defaultBotId: 'support', allowedBotIds: ['support', 'sales'] },
+    config: { defaultBotId: 'support', allowedBotIds: ['support', 'sales'], allowSenders: ['u1'] },
     send: async (out) => sent.push(out),
   })
   const res = await bridge.handleInbound({
@@ -66,7 +66,7 @@ test('bridge: @mention routes to named member; chief unreachable when not allowe
   const sent = []
   const bridge = createChannelBridge({
     channel: 'wecom', runtime,
-    config: { defaultBotId: 'support', allowedBotIds: ['support', 'sales'] },
+    config: { defaultBotId: 'support', allowedBotIds: ['support', 'sales'], allowSenders: ['u1'] },
     send: async (out) => sent.push(out),
   })
   await bridge.handleInbound({ channel: 'wecom', messageId: 'm2', chatId: 'g1', chatType: 'group', senderId: 'u1', text: '@销售 报价', attachments: [] })
@@ -223,4 +223,14 @@ test('config: env enables channels, wecom defaults exclude chief', () => {
   const off = resolveChannelConfig({}, {})
   assert.equal(off.feishu.enabled, false)
   assert.equal(off.wecom.enabled, false)
+})
+
+test('bridge: default-deny when allowSenders unconfigured or empty', async () => {
+  for (const config of [{}, { allowSenders: [] }]) {
+    const runtime = mockRuntime()
+    const bridge = createChannelBridge({ channel: 'feishu', runtime, config, send: async () => {} })
+    const res = await bridge.handleInbound({ channel: 'feishu', messageId: 'd1', chatId: 'oc9', chatType: 'p2p', senderId: 'ou_any', text: 'hi', attachments: [] })
+    assert.equal(res.ignored, 'sender-not-allowed')
+    assert.equal(runtime.posts.length, 0)
+  }
 })

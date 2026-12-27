@@ -77,7 +77,7 @@ Client 发消息（text/interactive 卡片/image）。事件处理异步化（�
 ## 配置
 
 见`docs/channels-env-example.md`。要点：密钥只走环境变量；
-`XYX_*_ALLOWED_BOTS` 控制外部能触达的岗位，`XYX_*_ALLOW_SENDERS` 可做发送者白名单；
+`XYX_*_ALLOWED_BOTS` 控制外部能触达的岗位；`XYX_*_ALLOW_SENDERS` 是发送者白名单且**默认拒绝**——未配置或为空时所有外部发送者一律忽略，必须显式列出发送者 ID（填 `*` 为机主显式放行全部，如公开微信客服）；微信客服回调默认只监听 `127.0.0.1`，对外暴露需显式设 `XYX_KF_HOST` 并自备 HTTPS 反向代理；
 渠道启用以 ID 变量存在为准，未配置则运行时与之前完全一致。
 
 ## 联调清单（需真账号，代码已备）

@@ -94,7 +94,7 @@ import { createMarketingService } from './src/host/marketing.js'
 import { createBrowserService } from './src/host/browser.js'
 import { registerBrowserTools } from './src/host/browser-tools.js'
 
-export const APP_VERSION = '0.22.0'
+export const APP_VERSION = '0.22.1'
 
 export const TEST_BOT_ID = 'test-bot'
 

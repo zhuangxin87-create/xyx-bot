@@ -50,7 +50,12 @@ return typeof text === 'string'? text.trim(): ''
 export function createChannelBridge({ channel, runtime, config = {}, send, log = () => {}, frameText, transformReply, afterReplies }) {
 const allowedBotIds = config.allowedBotIds?.length? [...config.allowedBotIds]: null
 const defaultBotId = config.defaultBotId?? null
-const allowSenders = config.allowSenders?.length? new Set(config.allowSenders): null
+// Default-deny identity gate: with no allowlist configured, NO external
+// sender is admitted. The owner must list sender ids explicitly
+// (XYX_*_ALLOW_SENDERS); a literal '*' entry is the owner's explicit
+// opt-in to admit any sender (e.g. public 微信客服), never the default.
+const allowSenders = new Set(config.allowSenders?? [])
+const allowAnySender = allowSenders.has('*')
 const dedupe = createDedupe()
 
 function resolveBots() {
@@ -91,8 +96,8 @@ async function handleInbound(msg) {
 const text = normalizeText(msg.text)
 if (!text &&!(msg.attachments?.length)) return { ignored: 'empty'}
 if (dedupe.check(msg.messageId)) return { ignored: 'duplicate'}
-if (allowSenders &&!allowSenders.has(msg.senderId)) {
-log(`xyx channels: ${channel} sender ${msg.senderId} not in allowlist, ignored`)
+if (!allowAnySender &&!allowSenders.has(msg.senderId)) {
+log(`xyx channels: ${channel} sender ${msg.senderId} not in allowlist (default-deny), ignored`)
 return { ignored: 'sender-not-allowed'}
 }
 const isNewRoom = !runtime.groups.listRooms().some((r) => r.id === externalRoomId(channel, msg.chatId))

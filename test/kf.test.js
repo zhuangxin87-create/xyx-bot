@@ -242,7 +242,7 @@ test('channels: kf end-to-end via bridge — guide frame in, marker stripped, ha
     },
   }
   const channels = createChannels(runtime, {
-    kf: { ...KF_CFG, fetchImpl },
+    kf: { ...KF_CFG, fetchImpl, allowSenders: ['*'] }, // owner explicitly admits any customer
   }, { env: {} })
   const adapter = channels.adapters[0]
   assert.equal(adapter.id, 'kf')

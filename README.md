@@ -56,6 +56,7 @@ dsh web
 - 稳定网页搜索需自备搜索端点；无 Key 搜索是 best-effort，可能被限流。
 - 模型费用由你所选供应商按 token 收取，XYX 不代收不转卖；提醒和本地剪辑不烧 token。
 - 完整能力对照见 `docs/capabilities-0.21.0.md`。
+- 安全披露（HTTP 路由准入）：本插件在宿主 Web 服务上注册 `/xyx-team`、`/xyx-team/chat` 页面与 `/api/xyx-team/...` JSON 接口，**尚未接入 DSH 宿主路由准入**（engines.dsh `>=0.2.2-rc.5 <0.3.0`，含 <0.2.3）；接口权限靠插件内 userSide 校验，请只在宿主本机/可信网络运行，不要把 DSH Web 服务直接暴露公网。IM 渠道（飞书/企微/微信客服）入站默认拒绝：未配置 `XYX_*_ALLOW_SENDERS` 白名单时所有外部发送者一律忽略，`*` 为机主显式放行全部；微信客服回调默认只监听 `127.0.0.1`，对外需自备 HTTPS 反向代理或显式设置 `XYX_KF_HOST`。
 
 ## 开发与验证
 

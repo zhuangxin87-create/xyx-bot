@@ -302,9 +302,9 @@ export function createKfAdapter(config = {}, { onMessage, onHandoff, log = () =>
     server = createServer(handleHttp)
     await new Promise((resolve, reject) => {
       server.once('error', reject)
-      server.listen(config.port ?? 8787, config.host ?? '0.0.0.0', resolve)
+      server.listen(config.port ?? 8787, config.host ?? '127.0.0.1', resolve)
     })
-    log(`xyx kf: callback server listening on ${config.host ?? '0.0.0.0'}:${server.address().port}${config.path ?? ''} (needs public HTTPS in front)`)
+    log(`xyx kf: callback server listening on ${config.host ?? '127.0.0.1'}:${server.address().port}${config.path ?? ''} (loopback by default; put public HTTPS reverse proxy in front, or set XYX_KF_HOST explicitly to expose)`)
     return server.address()
   }
 

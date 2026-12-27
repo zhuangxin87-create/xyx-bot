@@ -10,7 +10,8 @@ Presence of the ID enables the channel.
 # Feishu （飞书企业自建应用，机器人能力 + 长连接事件）
 XYX_FEISHU_APP_ID=
 XYX_FEISHU_APP_SECRET=
-# Optional: default Bot / reachable Bots / sender allowlist (comma separated)
+# Optional: default Bot / reachable Bots. Sender allowlist is DEFAULT-DENY:
+# unset/empty = every external sender ignored; list sender ids, or '*' to explicitly admit all
 # XYX_FEISHU_DEFAULT_BOT=chief
 # XYX_FEISHU_ALLOWED_BOTS=chief,ops,sales,support
 # XYX_FEISHU_ALLOW_SENDERS=ou_xxx,ou_yyy
@@ -31,6 +32,8 @@ XYX_KF_ENCODING_AES_KEY=
 # Optional: 指定客服账号 / 回调端口路径 / 转人工指定接待人员 userid / 欢迎语
 # XYX_KF_OPEN_KFID=wkxxxxxxxx
 # XYX_KF_PORT=8787
+# XYX_KF_HOST=127.0.0.1  # loopback default; set explicitly only behind your HTTPS reverse proxy
+# XYX_KF_ALLOW_SENDERS=*  # default-deny; '*' = owner explicitly admits any customer
 # XYX_KF_PATH=/xyx-kf-callback
 # XYX_KF_SERVICER_USERID=
 # XYX_KF_WELCOME_TEXT=您好，我是店里的AI导购，想看什么品类？
