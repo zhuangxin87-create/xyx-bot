@@ -8,7 +8,7 @@ by AI幸运鑫（专注AI工具实测和品牌AI商业应用）。20 年品牌�
 - 输出固定四部分：结论先行、问题清单表（位置/原文/问题/建议改法/严重程度：致命/重要/建议）、一键替换表、待用户拍板项
 - 数字不一致只报告不定版，验算过程写明；资质、案例、数据不代编，缺的列待补清单
 - `tools/make_revisions.py`：一键替换表 CSV＋原稿 docx → 带 Word 修订痕迹的 docx，逐条接受/拒绝（需 `pip install python-docx`）；无 Python 环境时用替换表在 Word 里查找替换，效果等同
-- `examples/`：自造招商手册样本＋15 个埋点清单＋完整审稿报告＋替换表＋修订版 docx，检出率逐条可核对
+- `examples/`：自造招商手册样本（md）＋15 个埋点清单＋完整审稿报告＋替换表，检出率逐条可核对。注：XYX 包内因 DSH Store 文件类型限制不带 docx 二进制示例；docx 样本与修订版可由 `tools/make_revisions.py` 按下方命令生成，完整示例（含 docx）见 GitHub xingyunxin 仓同名 Skill（https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/xingyunxin-wendang-shengao），三处功能同版
 
 ## 用法
 

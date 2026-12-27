@@ -119,7 +119,7 @@ python tools/make_revisions.py 原稿.docx 一键替换表.csv 修订版.docx
 
 - `references/00_通用检查表.md`：错别字病句、数字不一致、极限词与合规、逻辑断裂与缺项、排版层级（所有类型必过）
 - `references/01_商家方案书.md` / `02_招商手册.md` / `03_投标文件.md` / `04_年终汇报.md` / `05_合同.md`：各类型专属检查项
-- `examples/`：一份自造招商手册样本＋埋点清单＋完整审稿报告＋一键替换表＋修订版 docx，可对照看审稿长什么样、检出率如何核对
+- `examples/`：一份自造招商手册样本（md）＋埋点清单＋完整审稿报告＋一键替换表，可对照看审稿长什么样、检出率如何核对。注：XYX 包内因 DSH Store 文件类型限制不带 docx 二进制示例，docx 样本与修订版可由 `tools/make_revisions.py` 生成，完整示例见 GitHub xingyunxin 仓同名 Skill，三处功能同版
 - `tools/make_revisions.py`：替换表 CSV＋原稿 docx → 带修订痕迹 docx
 
 灵感来源：同类「文档审稿＋Word 修订逐条接受/拒绝」开源概念；本 Skill 的检查表、场景与文字均为原创重写，未搬用任何原文。
