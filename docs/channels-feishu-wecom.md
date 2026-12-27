@@ -38,7 +38,7 @@
 4. 事件与回调 → 订阅方式选**使用长连接接收事件** → 添加 `im.message.receive_v1`。
 若保存时要求长连接在线，先启动 XYX Bot 再回来保存。
 5. 版本管理与发布 → 创建版本并发布（管理员审核后生效；改配置不发布不生效）。
-6. 把 App ID/Secret 填进环境变量（见 `channels.env.example`），重启 DSH，
+6. 把 App ID/Secret 填进环境变量（见 `docs/channels-env-example.md`），重启 DSH，
 在飞书里搜机器人单聊发一句测试；群聊把机器人拉进群 @ 它。
 
 实现：官方 `@larksuiteoapi/node-sdk`（可选依赖，^1.77.0）WSClient 收事件、
@@ -76,7 +76,7 @@ Client 发消息（text/interactive 卡片/image）。事件处理异步化（�
 
 ## 配置
 
-见根目录 `channels.env.example`。要点：密钥只走环境变量；
+见`docs/channels-env-example.md`。要点：密钥只走环境变量；
 `XYX_*_ALLOWED_BOTS` 控制外部能触达的岗位，`XYX_*_ALLOW_SENDERS` 可做发送者白名单；
 渠道启用以 ID 变量存在为准，未配置则运行时与之前完全一致。
 

@@ -4,7 +4,6 @@ screenshots/
 dev/bench/
 .env
 *.env
-!channels.env.example
 .DS_Store
 与LangBot对比-*.md
 渠道接入-用户清单.md

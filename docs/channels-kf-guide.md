@@ -73,11 +73,11 @@
 建议：先穿透联调跑通，真有客户量再上云。回调 URL 填
 `https://你的域名/xyx-kf-callback`，Token 自拟、EncodingAESKey
 后台随机生成，两者与 CorpID 一起填环境变量（见
-`channels.env.example`），密钥不进代码库、不发聊天。
+`docs/channels-env-example.md`），密钥不进代码库、不发聊天。
 
 ## 配置
 
-见根目录 `channels.env.example` 的 kf 段。要点：
+见`docs/channels-env-example.md` 的 kf 段。要点：
 `XYX_KF_CORP_ID` 存在即启用；`XYX_KF_SERVICER_USERID` 填了
 转人工直达指定接待人员（状态 3），不填进待接入池（状态 2）；
 `XYX_KF_CURSOR_FILE` 持久化 sync 游标，重启不重拉不丢消息；

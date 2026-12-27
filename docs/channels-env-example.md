@@ -1,3 +1,9 @@
+# XYX Bot IM channels — environment variables example
+
+Copy the values you need into your real environment. Never commit real secrets.
+Presence of the ID enables the channel.
+
+```ini
 # XYX Bot IM channels — copy values into your real environment.
 # Never commit real secrets. Presence of the ID enables the channel.
 
@@ -35,3 +41,4 @@ XYX_KF_ENCODING_AES_KEY=
 # Defaults: default support（小服）, reachable support,sales（小销）; chief excluded
 # XYX_KF_DEFAULT_BOT=support
 # XYX_KF_ALLOWED_BOTS=support,sales
+```

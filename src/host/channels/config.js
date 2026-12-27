@@ -1,6 +1,6 @@
 // Channel config: explicit config object wins, environment fills gaps.
 // Secrets come from env only — never commit real values; see
-// channels.env.example at the package root.
+// docs/channels-env-example.md at the package root.
 
 function csv(value) {
   if (Array.isArray(value)) return value

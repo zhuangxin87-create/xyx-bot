@@ -26,7 +26,7 @@
     "lib/client.js",
     "cordis.patch.yml",
     "docs/channels-feishu-wecom.md",
-    "channels.env.example",
+    "docs/channels-env-example.md",
     "README.md",
     "LICENSE",
     "docs/channels-kf-guide.md",
