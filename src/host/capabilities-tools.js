@@ -77,7 +77,7 @@ export function createCapabilityTools(runtime) {
       nextAction: { type: 'string', description: 'What happens next / what the user needs to confirm.' },
     },
     output: {
-      schema: { type: 'object', additionalProperties: true, properties: { id: { type: 'string' }, progress: { type: 'object' } } },
+      schema: { type: 'object', additionalProperties: true, properties: { id: { type: 'string' }, progress: { type: 'object', additionalProperties: true } } },
       render: (args, v) => [{ type: 'text', text: `进度已更新：${v.progress.label}${v.progress.step ? ` · ${v.progress.step}` : ''}` }],
     },
     async execute(args, exec) {

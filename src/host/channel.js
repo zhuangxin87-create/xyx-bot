@@ -349,6 +349,61 @@ export function createApiHandler(surface) {
           return ok(surface.userSide.exportMemoryArchive())
         case 'POST /memory/archive/import':
           return ok(surface.userSide.importMemoryArchive(body.archive, body.options ?? {}))
+        // 0.23.0 七项
+        case 'POST /parallel/run':
+          return ok(await surface.userSide.parallelRun(body))
+        case 'GET /parallel/batches':
+          return ok(surface.userSide.parallelBatches())
+        case 'POST /parallel/mailbox':
+          return ok(surface.userSide.parallelMailbox(body))
+        case 'POST /blind/start':
+          return ok(await surface.userSide.blindStart(body))
+        case 'POST /blind/vote':
+          return ok(surface.userSide.blindVote(body))
+        case 'POST /blind/choose':
+          return ok(surface.userSide.blindChoose(body))
+        case 'GET /blind':
+          return ok(surface.userSide.blindRounds())
+        case 'GET /experts':
+          return ok(query.q ? surface.userSide.expertsSearch(query.q) : surface.userSide.expertsList())
+        case 'POST /experts/summon':
+          return ok(surface.userSide.expertsSummon(body))
+        case 'POST /experts/custom':
+          return ok(surface.userSide.expertsCustom(body))
+        case 'POST /approvals/create':
+          return ok(surface.userSide.approvalsCreate(body))
+        case 'GET /approvals':
+          return ok(surface.userSide.approvalsList())
+        case 'POST /approvals/decide':
+          return ok(surface.userSide.approvalsDecide(body))
+        case 'GET /approvals/page': {
+          const html = surface.userSide.approvalsPage(query.id, query.token)
+          return { status: 200, raw: Buffer.from(html), contentType: 'text/html; charset=utf-8' }
+        }
+        case 'GET /wechat-bridge':
+          return ok(surface.userSide.wechatBridgeStatus())
+        case 'POST /wechat-bridge/inbound':
+          return ok(await surface.userSide.wechatBridgeInbound(body))
+        case 'POST /wechat-bridge/flush':
+          return ok(await surface.userSide.wechatBridgeFlush())
+        case 'GET /evolution':
+          return ok(surface.userSide.evolutionReport())
+        case 'POST /evolution/record':
+          return ok(surface.userSide.evolutionRecord(body))
+        case 'POST /evolution/suggestions':
+          return ok(surface.userSide.evolutionSuggestions())
+        case 'POST /evolution/apply':
+          return ok(surface.userSide.evolutionApply(body))
+        case 'GET /evolution/memory-health':
+          return ok(surface.userSide.evolutionMemoryHealth())
+        case 'GET /oauth':
+          return ok({ providers: surface.userSide.oauthProviders(), status: surface.userSide.oauthStatus() })
+        case 'POST /oauth/begin':
+          return ok(surface.userSide.oauthBegin(body))
+        case 'POST /oauth/exchange':
+          return ok(await surface.userSide.oauthExchange(body))
+        case 'POST /oauth/disconnect':
+          return ok(surface.userSide.oauthDisconnect(body))
         default:
           return {
             status: 404,

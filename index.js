@@ -93,8 +93,15 @@ import { createTasteService } from './src/host/taste.js'
 import { createMarketingService } from './src/host/marketing.js'
 import { createBrowserService } from './src/host/browser.js'
 import { registerBrowserTools } from './src/host/browser-tools.js'
+import { createParallelService } from './src/host/parallel.js'
+import { createBlindService } from './src/host/blind.js'
+import { createExpertsService } from './src/host/experts.js'
+import { createApprovalsService } from './src/host/approvals.js'
+import { createWechatBridge } from './src/host/wechat-bridge.js'
+import { createEvolutionService } from './src/host/evolution.js'
+import { createOAuthService } from './src/host/oauth.js'
 
-export const APP_VERSION = '0.22.1'
+export const APP_VERSION = '0.23.0'
 
 export const TEST_BOT_ID = 'test-bot'
 
@@ -186,6 +193,32 @@ export function createRuntime(ctx, config = {}) {
   // 审美档案（0.20.1）：存一次品牌审美，设计/内容岗派活自动带上。
   const taste = createTasteService({ state, store })
   const marketing = createMarketingService()
+  // 0.23.0 七项补齐：并行编排/盲选/专家库/手机审批/微信桥/自进化/OAuth。
+  // execute 懒接 userSide.talkToBot（定义在下方），产出照常落对话框。
+  let userSideRef = null
+  const executeViaDialog = async (botId, text) => {
+    if (!userSideRef) throw new Error('xyx-bot-team: 派活通道尚未就绪')
+    const r = await userSideRef.talkToBot(botId, text, { kind: 'task' })
+    return r.reply
+  }
+  const parallel = createParallelService({ state, store, execute: executeViaDialog })
+  const blind = createBlindService({ state, store, execute: executeViaDialog })
+  const experts = createExpertsService({ state, store })
+  const approvals = createApprovalsService({ state, store })
+  const evolution = createEvolutionService({ state, store, memory })
+  const oauth = createOAuthService({ state, store, fetchImpl: fetch })
+  const wechatBridge = createWechatBridge({
+    state, store,
+    config: config.wechatBridge ?? {},
+    // 未注入真机出站：只排队不假装发出（真机需用户企微配置后接线）。
+    sendOutbound: config.wechatBridge?.sendOutbound ?? null,
+    onInbound: async (message, session) => {
+      const botId = session.botId ?? listBots(state).find((b) => b.isMain)?.id
+      if (!botId || !userSideRef) return null
+      const r = await userSideRef.talkToBot(botId, message.text, { kind: 'wechat' })
+      return r.reply
+    },
+  })
   // 核心能力补齐（0.15.0）：真执行工具 / 定时任务 / 数据看板 / 备份。
   const execTools = createExecService({ state, store, dataDir: store.dir, ...(config.exec ?? {}) })
   // 浏览器操作 v1（0.21.0）：接本机 Chrome/Edge（独立资料目录，
@@ -723,8 +756,46 @@ export function createRuntime(ctx, config = {}) {
     fileDelete(def) { return fileManager.remove(def ?? {}) },
     exportMemoryArchive() { return fileManager.exportMemoryArchive() },
     importMemoryArchive(archive, options) { return fileManager.importMemoryArchive(archive, options ?? {}) },
+    // 0.23.0 七项
+    async parallelRun(body) { return parallel.runBatch(body ?? {}) },
+    parallelBatches() { return parallel.listBatches() },
+    parallelMailbox(body = {}) {
+      if (body.op === 'send') return parallel.mailbox.send(body)
+      if (body.op === 'ack') return parallel.mailbox.ack(body.botId, body.ids ?? body.id)
+      return parallel.mailbox.inbox(body.botId, body)
+    },
+    async blindStart(body) { return blind.start(body ?? {}) },
+    blindVote(body) { return blind.vote(body.roundId, body) },
+    blindChoose(body) { return blind.choose(body.roundId, body.label, body) },
+    blindRounds() { return { rounds: blind.listRounds(), stats: blind.stats(), library: blind.library() } },
+    expertsList() { return experts.list() },
+    expertsSearch(query) { return experts.search(query) },
+    expertsSummon(body) { return experts.summon(body.id ?? body.query, body) },
+    expertsCustom(body) {
+      if (body.op === 'remove') return experts.removeCustom(body.id)
+      if (body.op === 'update') return experts.updateCustom(body.id, body.patch ?? {})
+      return experts.addCustom(body)
+    },
+    approvalsCreate(body) { return approvals.create(body ?? {}) },
+    approvalsList() { return { pending: approvals.listPending(), audit: approvals.auditLog({ limit: 50 }) } },
+    approvalsDecide(body) { return approvals.decide(body ?? {}) },
+    approvalsPage(id, token) { return approvals.renderMobilePage(id, token, {}) },
+    wechatBridgeStatus() { return { sessions: wechatBridge.listSessions(), outbox: wechatBridge.listOutbox(), inbox: wechatBridge.listInbox() } },
+    async wechatBridgeInbound(body) { return wechatBridge.handleInbound(body ?? {}) },
+    async wechatBridgeFlush() { return wechatBridge.flushOutbox() },
+    evolutionReport() { return evolution.report() },
+    evolutionRecord(body) { return evolution.recordExperience(body ?? {}) },
+    evolutionSuggestions() { return evolution.generateSuggestions() },
+    evolutionApply(body) { return evolution.applySuggestion(body.id, body) },
+    evolutionMemoryHealth() { return evolution.memoryHealthCheck() },
+    oauthProviders() { return oauth.listProviders() },
+    oauthStatus() { return oauth.getStatus() },
+    oauthBegin(body) { return oauth.beginAuth(body.providerId, body) },
+    async oauthExchange(body) { return oauth.exchangeCode(body.providerId, body) },
+    oauthDisconnect(body) { return oauth.disconnect(body.providerId) },
   }
 
+  userSideRef = userSide
   // 定时任务接线（0.15.0）：派活/日报走 talkToBot 落对话框，
   // 提醒直接落对话框一条（不烧 token）。无对话服务时派活类任务
   // 明说失败并记进运行历史，不假装执行。
@@ -816,6 +887,10 @@ export function createRuntime(ctx, config = {}) {
     capabilities: CAPABILITY_TABLE,
     taste: taste.snapshot(),
     browser: browser.snapshot(),
+    approvalsPending: approvals.listPending(),
+    experts: experts.list(),
+    blindStats: blind.stats(),
+    oauth: oauth.getStatus(),
   })
   const disposeChannel = registerChannel(ctx, { userSide, state: panelState })
 
@@ -854,6 +929,7 @@ export function createRuntime(ctx, config = {}) {
     fileManager,
     taste,
     browser,
+    parallel, blind, experts, approvals, wechatBridge, evolution, oauth,
     panelState,
     userSide,
     listBots: () => listBots(state),
